@@ -1,3 +1,3 @@
 Welcome to the springboot-framework !
 
-[springboot-starter](./springboot-starter.md)
+[springboot-starter](./springboot-starter)
