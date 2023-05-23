@@ -1,1 +1,3 @@
-Welcome to the springboot-framework wiki!
+Welcome to the springboot-framework !
+
+[springboot-starter](./springboot-starter.md)
