@@ -36,6 +36,6 @@ maven install
 
 [springboot-starter](./springboot-starter)  
 [springboot-starter-security-jwt](./springboot-starter-security-jwt)  
-[springboot-starter-id-gennerator](./springboot-starter-id-gennerator)  
+[springboot-starter-id-generator](./springboot-starter-id-generator)  
 [springboot-starter-data-fast](./springboot-starter-data-fast)  
  
