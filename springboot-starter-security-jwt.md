@@ -17,9 +17,9 @@ codingapi.security.jwt-rest-time=600000
 # Security 配置 请求权限拦截地址
 codingapi.security.authenticated-urls=/api/**
 # Security 配置 登录地址
-codingapi.security.login-processing-url=/api/login
+codingapi.security.login-processing-url=/user/login
 # Security 配置 登出地址
-codingapi.security.logout-url=/api/logout
+codingapi.security.logout-url=/user/logout
 # Security 配置 不拦截的地址
 codingapi.security.ignore-urls=/open/**
 # 禁用CSRF
