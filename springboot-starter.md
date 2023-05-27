@@ -25,10 +25,10 @@ public class DemoChangeEvent implements IEvent {
 ```
 `IEvent`分为`ISyncEvent`和`IAsyncEvent`，分别代表同步事件和异步事件，IEvent等同于ISyncEvent是同步事件。
 同步事件与异步事件的区别在于同步事件的事件触发与响应都是在同一个线程中的，而异步事件则是在不同的线程中。
-关于事件与事务之间的关系说明：  
+关于事件与事务之间的关系说明：
 
 事件本身不应该同步主业务的事务，即事件对于主业务来说，可成功可失败，成功与失败都不应该强关联主体业务。  
-若需要让主体业务与分支做事务同步的时候，那不应该采用事件机制，而应该直接采用调用的方式实现业务绑定。  
+若需要让主体业务与分支做事务同步的时候，那不应该采用事件机制，而应该直接采用调用的方式实现业务绑定。
 
 事件的切换需要更换依赖的接口
 
@@ -118,6 +118,77 @@ public class DemoChangeLogHandler implements IHandler<DemoChangeEvent> {
     }
 }
 ```
+## Domain行为监听
+
+该框架提供了对domain行为的监听，目前支持的监听由两种。
+1. domain对象创建时的监听
+2. domain对象中的字段值发生改变时的监听
+
+实例domain如下：
+```java
+
+import lombok.Getter;
+
+public class Demo  {
+
+    @Getter
+    private final long id;
+
+    @Getter
+    private String name;
+
+    @Getter
+    private Animal animal;
+
+    public Demo(String name) {
+        this.name = name;
+        this.id = System.currentTimeMillis();
+        this.animal = new Animal();
+        this.animal.setName("cat");
+    }
+
+    public void changeName(String name) {
+        this.name = name;
+    }
+
+    public void changeAnimalName(String name) {
+        this.animal.setName(name);
+    }
+}
+
+```
+无法通过调用domain的构造完成对行为的监听，需要通过`DomainProxyFactory.create()`来创建domain对象.  
+实例代码如下：
+```java
+import com.codingapi.springboot.framework.domain.proxy.DomainProxyFactory;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class DomainProxyFactoryTest {
+
+    @Test
+    void createEntity() {
+        // 在domain对象创建的时候会触发DomainCreateEvent事件
+        Demo demo = DomainProxyFactory.create(Demo.class, "test");
+        //这里将会抛出FieldChangeEvent事件
+        demo.changeAnimalName("123");
+        //这里将不会触发事件，因为name值还是test
+        demo.changeName("test");
+        //这里将会抛出FieldChangeEvent事件
+        demo.changeName("test123");
+        System.out.println(demo);
+    }
+}
+```
+执行的打印如下：
+```
+2023-05-27T10:51:12.748+08:00  INFO 1421 --- [           main] c.c.s.f.handler.DemoCreateHandler        : create domain -> com.codingapi.springboot.framework.domain.Demo@37c7766e
+2023-05-27T10:51:12.753+08:00  INFO 1421 --- [           main] c.c.s.f.h.EntityFiledChangeHandler       : field change event -> FieldChangeEvent(simpleName=Demo, timestamp=1685155872753, fieldName=animal.name, oldValue=cat, newValue=123)
+2023-05-27T10:51:12.760+08:00  INFO 1421 --- [           main] c.c.s.f.h.EntityFiledChangeHandler       : field change event -> FieldChangeEvent(simpleName=Demo, timestamp=1685155872760, fieldName=name, oldValue=test, newValue=test123)
+com.codingapi.springboot.framework.domain.Demo@37c7766e
+```
+
 ## 转换工具
 该框架提供了一系列的转换工具，将BeanA转换为BeanB，转换工具的使用方式如下：
 ```java
