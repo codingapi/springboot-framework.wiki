@@ -29,6 +29,6 @@ maven install
 
 
 [springboot-starter](./springboot-starter)  
-[springboot-starter-security](./springboot-starter-security)
-[springboot-starter-data-fast](./springboot-starter-data-fast.md)  
+[springboot-starter-security](./springboot-starter-security)  
+[springboot-starter-data-fast](./springboot-starter-data-fast.md)   
  
