@@ -1,18 +1,28 @@
-springboot-starter-security-jwt 功能介绍
+springboot-starter-security 功能介绍
+
+支持无状态的JWT和有状态的redis两种不同的token机制
 
 配置文件,默认参数即说明
 ```properties
+# JWT开关
+codingapi.security.jwt.enable=true
 # JWT密钥 需大于32位的字符串
-codingapi.security.jwt-secret=codingapi.security.jwt.secretkey
+codingapi.security.jwt.secret-key=codingapi.security.jwt.secretkey
+
+# JWT 有效时间(毫秒) 15分钟有效期 1000*60*15=900000
+codingapi.security.jwt.valid-time=900000
+# JWT 更换令牌时间(毫秒) 10分钟后更换令牌 1000*60*10=600000
+codingapi.security.jwt.rest-time=600000
+
 # JWT AES密钥
 codingapi.security.ase-key=QUNEWCQlXiYqJCNYQ1phc0FDRFgkJV4mKiQjWENaYXM=
 # JWT AES IV
 codingapi.security.aes-iv=QUNYRkdIQEVEUyNYQ1phcw==
 
-# JWT 有效时间(毫秒) 15分钟有效期 1000*60*15=900000
-codingapi.security.jwt-time=900000
-# JWT 更换令牌时间(毫秒) 10分钟后更换令牌 1000*60*10=600000
-codingapi.security.jwt-rest-time=600000
+# Redis开关
+#codingapi.security.redis.enable=true
+#spring.data.redis.host=localhost
+#spring.data.redis.port=6379
 
 # Security 配置 请求权限拦截地址
 codingapi.security.authenticated-urls=/api/**
@@ -51,14 +61,22 @@ security默认的账户密码为admin/admin，可以通过重写UserDetailsServi
 也可以通过数据库账户获取账户数据，请自己实现UserDetailsService接口
 
 ## 登录拦截
-可以通过重写SecurityLoginHandler来实现自定义登录拦截
-```java
+可以通过重写SecurityLoginHandler来实现自定义登录拦截，preHandle登录前的拦截处理，postHandle登录后的拦截处理
+```
     @Bean
-    public SecurityLoginHandler securityLoginHandler(){
-        return (request, response, handler) -> {
-            //TODO 自定义登录拦截
-        };
-    }
+    public SecurityLoginHandler securityLoginHandler() {
+        return new SecurityLoginHandler() {
+            @Override
+            public void preHandle(HttpServletRequest request, HttpServletResponse response, LoginRequest handler) throws Exception {
+
+            }
+
+            @Override
+            public void postHandle(HttpServletRequest request, HttpServletResponse response, LoginRequest handler, Token token) {
+
+        }
+    };
+}
 ```
 
 ## 获取当前用户
